@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Admin products - SecureShop{% endblock %}
+{% block content %}
+<h1>Admin</h1>
+{% include "admin/_nav.html" %}
+<h2 class="h4">Add product</h2>
+<form method="post" class="row g-2 mb-4">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="col-md-3"><input class="form-control" name="name" placeholder="Name" required></div>
+  <div class="col-md-3"><input class="form-control" name="description" placeholder="Description" required></div>
+  <div class="col-md-2"><input class="form-control" name="category" placeholder="Category" required></div>
+  <div class="col-md-2"><input class="form-control" name="price" type="number" min="1" placeholder="Price (piasters)" required></div>
+  <div class="col-md-1"><input class="form-control" name="stock" type="number" min="0" placeholder="Stock" required></div>
+  <div class="col-md-1"><button class="btn btn-primary w-100">Add</button></div>
+</form>
+<div class="table-responsive">
+<table class="table">
+  <thead><tr><th>#</th><th>Name</th><th>Category</th><th>Price</th><th>Stock</th></tr></thead>
+  <tbody>
+  {% for p in products %}
+    <tr>
+      <td>{{ p['id'] }}</td><td>{{ p['name'] }}</td><td>{{ p['category'] }}</td>
+      <td>{{ '%.2f'|format(p['price'] / 100) }}</td>
+      <td>
+        <form method="post" action="{{ url_for('admin.update_stock', product_id=p['id']) }}" class="d-flex gap-1">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input class="form-control form-control-sm" style="max-width:90px" name="stock" type="number" min="0" value="{{ p['stock'] }}">
+          <button class="btn btn-sm btn-outline-secondary">Save</button>
+        </form>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

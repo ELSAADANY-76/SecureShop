@@ -1,15 +1,31 @@
-"""OWNER: Patrick (Blue). View/update profile, view OWN orders only.
+"""OWNER: Selim. View/update profile, view OWN orders only.
 
-TODO: every query filters by g.user["id"] from the session, never by an id from the URL/form.
+Every query uses g.user["id"] from the session, never an id from the URL or form (stops IDOR).
 """
-from flask import Blueprint, render_template
+from flask import Blueprint, flash, g, redirect, render_template, request, url_for
 
+from .db import get_db
 from .security import login_required
 
 bp = Blueprint("account", __name__, url_prefix="/account")
 
 
-@bp.route("/")
+@bp.route("/", methods=["GET", "POST"])
 @login_required
 def profile():
-    return render_template("todo.html", feature="Account page", owner="Patrick")
+    db = get_db()
+    if request.method == "POST":
+        name = request.form.get("name", "").strip()
+        if not name or len(name) > 50:
+            flash("Name must be 1 to 50 characters.", "danger")
+        else:
+            db.execute("UPDATE users SET name = ? WHERE id = ?", (name, g.user["id"]))
+            db.commit()
+            flash("Profile updated.", "success")
+        return redirect(url_for("account.profile"))
+
+    orders = db.execute(
+        "SELECT id, total, created_at FROM orders WHERE user_id = ? ORDER BY id DESC",
+        (g.user["id"],),
+    ).fetchall()
+    return render_template("account/profile.html", orders=orders)

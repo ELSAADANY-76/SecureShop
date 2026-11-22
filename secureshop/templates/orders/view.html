@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Order #{{ order['id'] }} - SecureShop{% endblock %}
+{% block content %}
+<h1>Order #{{ order['id'] }}</h1>
+<p class="text-muted">{{ order['created_at'] }}{% if order['coupon_code'] %} · coupon {{ order['coupon_code'] }}{% endif %}</p>
+<table class="table">
+  <thead><tr><th>Product</th><th>Unit price</th><th>Qty</th></tr></thead>
+  <tbody>
+  {% for it in items %}
+    <tr><td>{{ it['name'] }}</td><td>{{ '%.2f'|format(it['unit_price'] / 100) }}</td><td>{{ it['quantity'] }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+<p class="fs-5">Paid: <strong>{{ '%.2f'|format(order['total'] / 100) }} EGP</strong></p>
+<a href="{{ url_for('account.profile') }}">Back to my orders</a>
+{% endblock %}

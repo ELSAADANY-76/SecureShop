@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Admin coupons - SecureShop{% endblock %}
+{% block content %}
+<h1>Admin</h1>
+{% include "admin/_nav.html" %}
+<h2 class="h4">Add coupon</h2>
+<form method="post" class="row g-2 mb-4">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="col-md-4"><input class="form-control" name="code" placeholder="Code, e.g. SUMMER20" required></div>
+  <div class="col-md-3"><input class="form-control" name="percent_off" type="number" min="1" max="100" placeholder="% off" required></div>
+  <div class="col-md-3"><input class="form-control" name="max_uses" type="number" min="1" placeholder="Max uses" required></div>
+  <div class="col-md-2"><button class="btn btn-primary w-100">Add</button></div>
+</form>
+<table class="table">
+  <thead><tr><th>Code</th><th>% off</th><th>Used</th><th>Owner</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {% for c in coupons %}
+    <tr>
+      <td>{{ c['code'] }}</td><td>{{ c['percent_off'] }}%</td><td>{{ c['uses'] }} / {{ c['max_uses'] }}</td>
+      <td>{{ c['owner_user_id'] or 'anyone' }}</td>
+      <td>{{ 'active' if c['active'] else 'disabled' }}</td>
+      <td>{% if c['active'] %}
+        <form method="post" action="{{ url_for('admin.disable_coupon', coupon_id=c['id']) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-sm btn-outline-danger">Disable</button>
+        </form>{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

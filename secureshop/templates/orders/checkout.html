@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Checkout - SecureShop{% endblock %}
+{% block content %}
+<h1>Checkout</h1>
+{% if items %}
+<table class="table">
+  <thead><tr><th>Product</th><th>Price</th><th>Qty</th><th>Total</th></tr></thead>
+  <tbody>
+  {% for it in items %}
+    <tr>
+      <td>{{ it.product['name'] }}</td>
+      <td>{{ '%.2f'|format(it.product['price'] / 100) }}</td>
+      <td>{{ it.qty }}</td>
+      <td>{{ '%.2f'|format(it.line / 100) }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+<p class="fs-5">Total: <strong>{{ '%.2f'|format(total / 100) }} EGP</strong>
+  <span class="text-muted">(your credit: {{ '%.2f'|format(g.user['store_credit'] / 100) }} EGP)</span></p>
+<form method="post" class="col-md-6">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input class="form-control mb-2" name="coupon" placeholder="Coupon code (optional)">
+  <button class="btn btn-success">Pay with store credit</button>
+</form>
+{% else %}
+<p class="text-muted">Your cart is empty. <a href="{{ url_for('shop.index') }}">Browse products</a></p>
+{% endif %}
+{% endblock %}

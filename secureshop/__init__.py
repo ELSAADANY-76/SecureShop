@@ -39,7 +39,12 @@ def create_app():
     app.register_blueprint(account_bp)
 
     from .security import load_user
-    app.before_request(load_user)  # g.user available in every view and template
+
+    @app.before_request
+    def load_logged_in_user():
+        # g.user available in every view and template.
+        # Must return None: anything returned here would replace the page.
+        load_user()
 
     @app.after_request
     def security_headers(resp):

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Admin - SecureShop{% endblock %}
+{% block content %}
+<h1>Admin</h1>
+{% include "admin/_nav.html" %}
+<div class="table-responsive">
+<table class="table">
+  <thead><tr><th>#</th><th>Email</th><th>Name</th><th>Admin</th><th>Confirmed</th><th>Credit</th><th>Failed logins</th><th></th></tr></thead>
+  <tbody>
+  {% for u in users %}
+    <tr>
+      <td>{{ u['id'] }}</td><td>{{ u['email'] }}</td><td>{{ u['name'] }}</td>
+      <td>{{ 'yes' if u['is_admin'] else 'no' }}</td><td>{{ 'yes' if u['is_confirmed'] else 'no' }}</td>
+      <td>{{ '%.2f'|format(u['store_credit'] / 100) }}</td><td>{{ u['failed_logins'] }}</td>
+      <td>{% if u['failed_logins'] >= 5 %}
+        <form method="post" action="{{ url_for('admin.unlock_user', user_id=u['id']) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-sm btn-warning">Unlock</button>
+        </form>{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}
