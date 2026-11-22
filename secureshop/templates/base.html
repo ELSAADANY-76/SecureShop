@@ -12,7 +12,7 @@
     <a class="navbar-brand" href="{{ url_for('shop.index') }}">SecureShop</a>
     <div class="navbar-nav ms-auto">
       <a class="nav-link" href="{{ url_for('shop.index') }}">Products</a>
-      <a class="nav-link" href="{{ url_for('orders.checkout') }}">Cart</a>
+      <a class="nav-link" href="{{ url_for('shop.cart') }}">Cart</a>
       <a class="nav-link" href="{{ url_for('account.profile') }}">Account</a>
       {% if g.user and g.user['is_admin'] %}<a class="nav-link" href="{{ url_for('admin.dashboard') }}">Admin</a>{% endif %}
       {% if g.user %}

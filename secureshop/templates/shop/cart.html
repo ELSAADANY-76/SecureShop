@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Cart - SecureShop{% endblock %}
+{% block content %}
+<h1>Your cart</h1>
+{% if rows %}
+<div class="table-responsive">
+<table class="table align-middle">
+  <thead><tr><th>Product</th><th>Price</th><th>Quantity</th><th>Total</th><th></th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr>
+      <td><a href="{{ url_for('shop.product', product_id=r.product['id']) }}">{{ r.product['name'] }}</a></td>
+      <td>{{ '%.2f'|format(r.product['price'] / 100) }}</td>
+      <td>
+        <form method="post" action="{{ url_for('shop.cart_update') }}" class="d-flex gap-1">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="product_id" value="{{ r.product['id'] }}">
+          <input class="form-control form-control-sm" style="max-width:80px" type="number" name="quantity" value="{{ r.qty }}" min="1" max="{{ r.product['stock'] }}">
+          <button class="btn btn-sm btn-outline-secondary">Update</button>
+        </form>
+      </td>
+      <td>{{ '%.2f'|format(r.line / 100) }}</td>
+      <td>
+        <form method="post" action="{{ url_for('shop.cart_remove') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="product_id" value="{{ r.product['id'] }}">
+          <button class="btn btn-sm btn-outline-danger">Remove</button>
+        </form>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<p class="fs-5">Total: <strong>{{ '%.2f'|format(total / 100) }} EGP</strong></p>
+<a class="btn btn-success" href="{{ url_for('orders.checkout') }}">Go to checkout</a>
+{% else %}
+<p class="text-muted">Your cart is empty. <a href="{{ url_for('shop.index') }}">Browse products</a></p>
+{% endif %}
+{% endblock %}

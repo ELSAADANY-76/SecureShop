@@ -80,8 +80,11 @@ def login():
         else:
             db.execute("UPDATE users SET failed_logins = 0 WHERE id = ?", (user["id"],))
             db.commit()
+            cart = session.get("cart")  # keep the cart the visitor filled before logging in
             session.clear()  # new session on login: stops session fixation
             session["user_id"] = user["id"]
+            if cart:
+                session["cart"] = cart
             flash(f"Welcome, {user['name']}!", "success")
             return redirect(url_for("shop.index"))
 
