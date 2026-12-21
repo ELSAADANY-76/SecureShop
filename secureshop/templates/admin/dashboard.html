@@ -1,22 +1,56 @@
 {% extends "base.html" %}
-{% block title %}Admin - SecureShop{% endblock %}
+{% block title %}Admin users - SecureShop{% endblock %}
 {% block content %}
 <h1>Admin</h1>
 {% include "admin/_nav.html" %}
+<p class="text-muted small">Credit is in piasters: 10000 = 100.00 EGP. A negative amount takes credit back.</p>
 <div class="table-responsive">
-<table class="table">
-  <thead><tr><th>#</th><th>Email</th><th>Name</th><th>Admin</th><th>Confirmed</th><th>Credit</th><th>Failed logins</th><th></th></tr></thead>
+<table class="table align-middle">
+  <thead><tr><th>#</th><th>User</th><th>Role</th><th>Status</th><th>Credit (EGP)</th><th>2FA</th><th>Actions</th></tr></thead>
   <tbody>
   {% for u in users %}
     <tr>
-      <td>{{ u['id'] }}</td><td>{{ u['email'] }}</td><td>{{ u['name'] }}</td>
-      <td>{{ 'yes' if u['is_admin'] else 'no' }}</td><td>{{ 'yes' if u['is_confirmed'] else 'no' }}</td>
-      <td>{{ '%.2f'|format(u['store_credit'] / 100) }}</td><td>{{ u['failed_logins'] }}</td>
-      <td>{% if u['failed_logins'] >= 5 %}
+      <td>{{ u['id'] }}</td>
+      <td>{{ u['name'] }}<br><small class="text-muted">{{ u['email'] }}{% if u['auth_source'] == 'saml' %} · SAML{% endif %}</small></td>
+      <td>
+        <form method="post" action="{{ url_for('admin.set_role', user_id=u['id']) }}" class="d-flex gap-1">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <select name="role" class="form-select form-select-sm w-auto" aria-label="Role">
+            {% for r in roles %}<option value="{{ r }}" {% if r == u['role'] %}selected{% endif %}>{{ r }}</option>{% endfor %}
+          </select>
+          <button class="btn btn-sm btn-outline-secondary">Set</button>
+        </form>
+      </td>
+      <td>
+        {{ 'active' if u['is_active'] else 'disabled' }}{% if not u['is_confirmed'] %}, unconfirmed{% endif %}
+        {% if u['failed_logins'] >= 5 %}<br><span class="badge bg-danger">locked</span>{% endif %}
+      </td>
+      <td>
+        {{ '%.2f'|format(u['store_credit'] / 100) }}
+        <form method="post" action="{{ url_for('admin.add_credit', user_id=u['id']) }}" class="d-flex gap-1 mt-1">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input class="form-control form-control-sm input-narrow" name="amount" type="number" step="1" placeholder="piasters" required>
+          <button class="btn btn-sm btn-outline-success">Add</button>
+        </form>
+      </td>
+      <td>{{ 'on' if u['totp_enabled'] else 'off' }}</td>
+      <td class="d-flex flex-wrap gap-1">
+        {% if u['failed_logins'] >= 5 %}
         <form method="post" action="{{ url_for('admin.unlock_user', user_id=u['id']) }}">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <button class="btn btn-sm btn-warning">Unlock</button>
-        </form>{% endif %}</td>
+        </form>{% endif %}
+        {% if u['id'] != g.user['id'] %}
+        <form method="post" action="{{ url_for('admin.set_active', user_id=u['id']) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-sm btn-outline-danger">{{ 'Disable' if u['is_active'] else 'Enable' }}</button>
+        </form>{% endif %}
+        {% if u['totp_enabled'] %}
+        <form method="post" action="{{ url_for('admin.reset_2fa', user_id=u['id']) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-sm btn-outline-secondary">Reset 2FA</button>
+        </form>{% endif %}
+      </td>
     </tr>
   {% endfor %}
   </tbody>

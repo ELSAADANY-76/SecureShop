@@ -1,0 +1,19 @@
+                  
+                  
+┌────────────────┐
+│ 1 Code Finding │
+└────────────────┘
+                         
+    naive/naive_search.py
+   ❯❯❱ security-scans.rules.sql-built-from-strings
+          ❰❰ Blocking ❱❱
+          SQL text built with an f-string, + or %. Use ? placeholders and pass the values separately.
+                                                                                                     
+           22┆ sql = "SELECT name, price FROM products WHERE name LIKE '%" + q + "%'"  # VULNERABLE
+           23┆ db = sqlite3.connect(DB)
+           24┆ try:
+           25┆     rows = db.execute(sql).fetchall()
+           26┆ except sqlite3.Error as e:
+           27┆     return f"<p>SQL error: {e}</p><pre>{sql}</pre>"
+           28┆ finally:
+           29┆     db.close()

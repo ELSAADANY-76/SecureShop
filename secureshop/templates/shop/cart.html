@@ -15,7 +15,7 @@
         <form method="post" action="{{ url_for('shop.cart_update') }}" class="d-flex gap-1">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <input type="hidden" name="product_id" value="{{ r.product['id'] }}">
-          <input class="form-control form-control-sm" style="max-width:80px" type="number" name="quantity" value="{{ r.qty }}" min="1" max="{{ r.product['stock'] }}">
+          <input class="form-control form-control-sm input-narrow" type="number" name="quantity" value="{{ r.qty }}" min="1" max="{{ r.product['stock'] }}">
           <button class="btn btn-sm btn-outline-secondary">Update</button>
         </form>
       </td>

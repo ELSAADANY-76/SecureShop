@@ -6,12 +6,26 @@
   <div class="col-md-5">
     <p><strong>Email:</strong> {{ g.user['email'] }}</p>
     <p><strong>Store credit:</strong> {{ '%.2f'|format(g.user['store_credit'] / 100) }} EGP</p>
+    <p><strong>Role:</strong> {{ g.user['role'] }}</p>
+    {% if g.user['auth_source'] == 'local' %}
+    <p><strong>Two-factor:</strong>
+      {% if g.user['totp_enabled'] %}<span class="badge bg-success">on</span>{% else %}<span class="badge bg-secondary">off</span>{% endif %}
+      <a href="{{ url_for('auth.totp_setup') }}">Manage</a></p>
+    {% else %}
+    <p><strong>Signed in with:</strong> SAML single sign-on</p>
+    {% endif %}
     <form method="post">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <label class="form-label" for="name">Name</label>
       <input class="form-control mb-2" id="name" name="name" value="{{ g.user['name'] }}" maxlength="50" required>
       <button class="btn btn-primary">Save</button>
     </form>
+    <h2 class="h5 mt-4">Recent sign-ins</h2>
+    <ul class="list-unstyled small">
+      {% for l in logins %}
+      <li>{{ l['created_at'] }} UTC · {{ l['ip'] }} · {{ l['result'] }}{% if l['risk'] %} · <span class="text-danger">{{ l['risk'] }}</span>{% endif %}</li>
+      {% else %}<li class="text-muted">None yet.</li>{% endfor %}
+    </ul>
   </div>
   <div class="col-md-7">
     <h2 class="h4">My orders</h2>

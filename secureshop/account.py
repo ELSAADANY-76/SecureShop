@@ -1,4 +1,4 @@
-"""OWNER: Selim. View/update profile, view OWN orders only.
+"""OWNER: Patrick. View/update profile, view OWN orders only.
 
 Every query uses g.user["id"] from the session, never an id from the URL or form (stops IDOR).
 """
@@ -28,4 +28,9 @@ def profile():
         "SELECT id, total, created_at FROM orders WHERE user_id = ? ORDER BY id DESC",
         (g.user["id"],),
     ).fetchall()
-    return render_template("account/profile.html", orders=orders)
+    # Users can spot a login that was not them (Lab 4 idea: the owner knows their own pattern).
+    logins = db.execute(
+        "SELECT created_at, ip, risk, result FROM login_events WHERE user_id = ? ORDER BY id DESC LIMIT 5",
+        (g.user["id"],),
+    ).fetchall()
+    return render_template("account/profile.html", orders=orders, logins=logins)

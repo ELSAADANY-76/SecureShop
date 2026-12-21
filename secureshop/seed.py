@@ -2,8 +2,9 @@ from werkzeug.security import generate_password_hash
 
 # Test accounts (also listed in README). Change before any real deployment.
 USERS = [
-    ("admin@secureshop.local", "Admin", "Admin#2026pass", 1, 0),
-    ("user@secureshop.local", "Test User", "User#2026pass", 0, 50000),
+    ("admin@secureshop.local", "Admin", "Admin#2026pass", "admin", 0),
+    ("staff@secureshop.local", "Staff Member", "Staff#2026pass", "staff", 0),
+    ("user@secureshop.local", "Test User", "User#2026pass", "customer", 50000),
 ]
 
 PRODUCTS = [
@@ -16,11 +17,11 @@ PRODUCTS = [
 
 
 def seed(db):
-    for email, name, pw, is_admin, credit in USERS:
+    for email, name, pw, role, credit in USERS:
         db.execute(
-            "INSERT INTO users (email, name, password_hash, is_admin, is_confirmed, store_credit)"
+            "INSERT INTO users (email, name, password_hash, role, is_confirmed, store_credit)"
             " VALUES (?, ?, ?, ?, 1, ?)",
-            (email, name, generate_password_hash(pw), is_admin, credit),
+            (email, name, generate_password_hash(pw), role, credit),
         )
     db.executemany(
         "INSERT INTO products (name, description, category, price, stock) VALUES (?, ?, ?, ?, ?)",

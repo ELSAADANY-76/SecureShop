@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Security log - SecureShop{% endblock %}
+{% block content %}
+<h1>Admin</h1>
+{% include "admin/_nav.html" %}
+<p class="text-muted small">Every login that passed the password. Risk is the Lab 4/5 check: hour window, unusual hour (z-score), new IP.</p>
+<div class="table-responsive">
+<table class="table table-sm">
+  <thead><tr><th>Time (UTC)</th><th>User</th><th>IP</th><th>Hour</th><th>Risk</th><th>Result</th></tr></thead>
+  <tbody>
+  {% for e in events %}
+    <tr class="{{ 'table-danger' if e['result'] in ('blocked', 'mfa_failed') else ('table-warning' if e['risk'] else '') }}">
+      <td>{{ e['created_at'] }}</td><td>{{ e['email'] }}</td><td>{{ e['ip'] }}</td>
+      <td>{{ '%02d'|format(e['hour']) }}:00</td><td>{{ e['risk'] or '-' }}</td><td>{{ e['result'] }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="6" class="text-muted">No logins yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

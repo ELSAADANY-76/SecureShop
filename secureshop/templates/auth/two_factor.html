@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Two-factor code - SecureShop{% endblock %}
+{% block content %}
+<h1>Two-factor code</h1>
+<p>Open your authenticator app and type the 6-digit code for SecureShop.</p>
+<form method="post" class="col-md-4">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input class="form-control mb-2" name="code" inputmode="numeric" autocomplete="one-time-code"
+         pattern="[0-9]{6}" maxlength="6" placeholder="123456" required autofocus>
+  <button class="btn btn-primary">Verify</button>
+</form>
+{% endblock %}

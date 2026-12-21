@@ -1,5 +1,6 @@
-<ul class="nav nav-tabs mb-3">
-  <li class="nav-item"><a class="nav-link" href="{{ url_for('admin.dashboard') }}">Users</a></li>
-  <li class="nav-item"><a class="nav-link" href="{{ url_for('admin.products') }}">Products</a></li>
-  <li class="nav-item"><a class="nav-link" href="{{ url_for('admin.coupons') }}">Coupons</a></li>
+<ul class="nav nav-tabs mb-3 flex-wrap">
+  {% if can('manage_users') %}<li class="nav-item"><a class="nav-link" href="{{ url_for('admin.users') }}">Users</a></li>{% endif %}
+  {% if can('manage_products') %}<li class="nav-item"><a class="nav-link" href="{{ url_for('admin.products') }}">Products</a></li>{% endif %}
+  {% if can('manage_coupons') %}<li class="nav-item"><a class="nav-link" href="{{ url_for('admin.coupons') }}">Coupons</a></li>{% endif %}
+  {% if can('view_security_log') %}<li class="nav-item"><a class="nav-link" href="{{ url_for('admin.security_log') }}">Security log</a></li>{% endif %}
 </ul>
