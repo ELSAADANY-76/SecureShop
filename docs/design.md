@@ -1,19 +1,19 @@
-# Requirements and design (owner: Lojain)
+# Requirements and design
 
 ## 1. Features
 
 | Feature | Owner | Pages |
 |---|---|---|
-| Registration + account confirmation | Selim | `/auth/register`, `/auth/confirm/<token>` |
-| Login / logout (lockout after 5 failures) | Selim | `/auth/login`, `/auth/logout` |
-| Product catalogue, search, category filter | Lojain | `/` |
-| Product details | Lojain | `/product/<id>` |
-| Shopping cart (add, update, remove) | Lojain | `/cart` |
-| Newsletter signup → one-time 15% coupon | Lojain | `/newsletter` |
-| Checkout with store credit + coupons | Selim | `/orders/checkout` |
-| Order confirmation / order details | Selim | `/orders/<id>` |
-| Account page: profile + own order history | Selim | `/account/` |
-| Admin panel: users (unlock), products, coupons | Selim | `/admin/`, `/admin/products`, `/admin/coupons` |
+| Registration + account confirmation `/auth/register`, `/auth/confirm/<token>` |
+| Login / logout (lockout after 5 failures) `/auth/login`, `/auth/logout` |
+| Product catalogue, search, category filter `/` |
+| Product details `/product/<id>` |
+| Shopping cart (add, update, remove) `/cart` |
+| Newsletter signup → one-time 15% coupon `/newsletter` |
+| Checkout with store credit + coupons `/orders/checkout` |
+| Order confirmation / order details `/orders/<id>` |
+| Account page: profile + own order history `/account/` |
+| Admin panel: users (unlock), products, coupons `/admin/`, `/admin/products`, `/admin/coupons` |
 
 ## 2. Architecture
 

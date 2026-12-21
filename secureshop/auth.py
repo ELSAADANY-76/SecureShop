@@ -1,4 +1,8 @@
+<<<<<<< Updated upstream
 """OWNER: Patrick. Registration, account confirmation, login, 2FA, logout.
+=======
+""" Registration, account confirmation, login, logout.
+>>>>>>> Stashed changes
 
 Defenses: password hashing, generic login error (no user enumeration),
 lockout after 5 failed logins, session.clear() on login (session fixation),

@@ -1,4 +1,4 @@
-# Threat model (owner: Lojain)
+# Threat model
 
 ## Assets (what an attacker wants)
 
