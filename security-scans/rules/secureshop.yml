@@ -1,0 +1,43 @@
+# Semgrep rules for SecureShop (Lab 9). Run: semgrep --config security-scans/rules secureshop naive
+rules:
+  - id: sql-built-from-strings
+    languages: [python]
+    severity: ERROR
+    message: SQL text built with an f-string, + or %. Use ? placeholders and pass the values separately.
+    patterns:
+      - pattern-either:
+          - pattern: $DB.execute(f"...", ...)
+          - pattern: $DB.execute("..." + $X, ...)
+          - pattern: $DB.execute("..." % $X, ...)
+          - pattern: |
+              $SQL = "..." + $X
+              ...
+              $DB.execute($SQL, ...)
+          - pattern: |
+              $SQL = "..." + $X + "..."
+              ...
+              $DB.execute($SQL, ...)
+  - id: flask-debug-on
+    languages: [python]
+    severity: ERROR
+    message: debug=True gives anyone who sees an error page a Python console on the server.
+    pattern: $APP.run(..., debug=True, ...)
+  - id: render-template-string
+    languages: [python]
+    severity: WARNING
+    message: render_template_string with user data leads to template injection. Use a template file.
+    pattern: render_template_string(...)
+  - id: hardcoded-secret-key
+    languages: [python]
+    severity: ERROR
+    message: Secret key written in the code. Read it from the environment.
+    pattern-either:
+      - pattern: $APP.secret_key = "..."
+      - pattern: $APP.config["SECRET_KEY"] = "..."
+  - id: jinja-safe-filter
+    languages: [generic]
+    paths:
+      include: ["*.html"]
+    severity: ERROR
+    message: "|safe turns off autoescaping and opens XSS."
+    pattern: "|safe"

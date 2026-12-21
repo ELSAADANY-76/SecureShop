@@ -1,4 +1,4 @@
-"""OWNER: Selim. Checkout with store credit, order confirmation page.
+"""OWNER: Menna. Checkout with store credit, order confirmation page.
 
 Defenses: prices and totals come from the DB (never from the form), quantity re-checked
 against stock, coupon checked (active, owner, one use per user, max_uses), credit check +
@@ -20,7 +20,7 @@ def load_cart(db):
             pid, qty = int(pid), int(qty)
         except (TypeError, ValueError):
             continue
-        p = db.execute("SELECT id, name, price, stock FROM products WHERE id = ?", (pid,)).fetchone()
+        p = db.execute("SELECT id, name, price, stock FROM products WHERE id = ? AND is_active = 1", (pid,)).fetchone()
         if p is not None and 1 <= qty <= p["stock"]:
             items.append({"product": p, "qty": qty, "line": p["price"] * qty})
             total += p["price"] * qty

@@ -1,4 +1,4 @@
-"""OWNER: Lojain. Catalogue, search/filter, product page, cart, newsletter coupon.
+"""OWNER: Danial. Catalogue, search/filter, product page, cart, newsletter coupon.
 
 Defenses: every query uses ? placeholders (SQL injection), all output goes through
 Jinja autoescape and never |safe (XSS), cart quantity must be a whole number from 1
@@ -32,7 +32,7 @@ def index():
     q = request.args.get("q", "").strip()[:100]
     category = request.args.get("category", "").strip()
 
-    sql = "SELECT id, name, description, category, price, stock FROM products WHERE 1 = 1"
+    sql = "SELECT id, name, description, category, price, stock FROM products WHERE is_active = 1"
     params = []
     if q:
         # The search text goes in params, NEVER into the SQL string itself.
@@ -41,9 +41,10 @@ def index():
     if category:
         sql += " AND category = ?"
         params.append(category)
-    products = db.execute(sql + " ORDER BY name", params).fetchall()
+    sql += " ORDER BY name"  # only fixed text is ever added to sql; user text is only in params
+    products = db.execute(sql, params).fetchall()
 
-    categories = [r["category"] for r in db.execute("SELECT DISTINCT category FROM products ORDER BY category")]
+    categories = [r["category"] for r in db.execute("SELECT DISTINCT category FROM products WHERE is_active = 1 ORDER BY category")]
     subscribed = g.user is not None and db.execute(
         "SELECT 1 FROM newsletter WHERE email = ?", (g.user["email"],)
     ).fetchone() is not None
@@ -55,7 +56,7 @@ def index():
 
 @bp.route("/product/<int:product_id>")
 def product(product_id):
-    p = get_db().execute("SELECT * FROM products WHERE id = ?", (product_id,)).fetchone()
+    p = get_db().execute("SELECT * FROM products WHERE id = ? AND is_active = 1", (product_id,)).fetchone()
     if p is None:
         abort(404)
     return render_template("shop/product.html", p=p)
@@ -66,7 +67,7 @@ def cart():
     db = get_db()
     rows, total = [], 0
     for pid, qty in session.get("cart", {}).items():
-        p = db.execute("SELECT id, name, price, stock FROM products WHERE id = ?", (to_int(pid),)).fetchone()
+        p = db.execute("SELECT id, name, price, stock FROM products WHERE id = ? AND is_active = 1", (to_int(pid),)).fetchone()
         if p is not None:
             rows.append({"product": p, "qty": qty, "line": p["price"] * qty})
             total += p["price"] * qty
@@ -77,7 +78,7 @@ def cart():
 def cart_add():
     pid = to_int(request.form.get("product_id"))
     qty = to_int(request.form.get("quantity", 1))
-    p = get_db().execute("SELECT id, stock FROM products WHERE id = ?", (pid,)).fetchone()
+    p = get_db().execute("SELECT id, stock FROM products WHERE id = ? AND is_active = 1", (pid,)).fetchone()
     if p is None:
         abort(404)
     cart = session.get("cart", {})
@@ -95,7 +96,7 @@ def cart_add():
 def cart_update():
     pid = to_int(request.form.get("product_id"))
     qty = to_int(request.form.get("quantity"))
-    p = get_db().execute("SELECT stock FROM products WHERE id = ?", (pid,)).fetchone()
+    p = get_db().execute("SELECT stock FROM products WHERE id = ? AND is_active = 1", (pid,)).fetchone()
     cart = session.get("cart", {})
     if p is None or str(pid) not in cart:
         abort(404)

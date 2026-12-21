@@ -1,0 +1,5 @@
+/* Site styles live here, not in style="" attributes, so the CSP can forbid inline styles. */
+.input-narrow { max-width: 90px; }
+.form-narrow { max-width: 300px; }
+.qr { width: 200px; height: 200px; background: #fff; }
+.totp-key { word-break: break-all; }

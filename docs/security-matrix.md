@@ -1,6 +1,9 @@
-# Security Coverage Matrix (owner: Lojain)
+# Security Coverage Matrix (owner: Hossam)
 
 Screenshots go in `docs/evidence/`. Take each one through Burp (Proxy > HTTP history).
+One row per attack. The **Lab** column says which course lab the topic comes from.
+"Naive" evidence is the attack working: on `naive/` for SQLi, on the PortSwigger lab for Labs 1 to 3,
+and on the lab script from class for Labs 4 to 9.
 
 | Topic | Attack scenario in SecureShop | Root cause (in a naive app) | Defense implemented | Where in code | Evidence |
 |---|---|---|---|---|---|
@@ -18,3 +21,21 @@ Screenshots go in `docs/evidence/`. Take each one through Burp (Proxy > HTTP his
 | Business logic: coupon reuse | Use `WELCOME10` twice, or another user's NEWS- coupon | No usage tracking | `coupon_uses` PK (coupon, user), owner check, `max_uses` | `orders.py` `find_coupon()`, `schema.sql` | `evidence/coupon-reuse.png` |
 | Business logic: overspending | Buy more than your store credit | Credit not checked, or checked outside a transaction | Check + deduct in ONE transaction, `CHECK (store_credit >= 0)` | `orders.py` `checkout()` | `evidence/no-credit.png` |
 | Business logic: newsletter farming | Subscribe many times for many coupons | No limit | One subscription per email, coupon tied to user | `shop.py` `newsletter()` | `evidence/newsletter-once.png` |
+| Business logic: coupon stacking (Lab 2.1) | Apply `WELCOME10`, then the NEWS- coupon, then `WELCOME10` again to stack discounts | Each coupon only checked against the last one used | Only ONE coupon per order, read from the form at checkout, never kept in the session | `orders.py` `checkout()` | `evidence/coupon-stacking.png` |
+| Business logic: exceptional input (Lab 2.2) | Register with a 300-character email that gets cut to `...@secureshop.local` | Input silently truncated by the DB | Too-long input is rejected, not cut: email ≤ 254, name ≤ 50, password 8 to 128 | `auth.py` `register()` | `evidence/long-email.png` |
+| Business logic: workflow (Lab 2.3) | Skip checkout and open the confirmation page, or replay the checkout POST | Steps trusted to happen in order | Checkout is one POST that does the whole order in one transaction; the order page only shows orders that exist and are yours | `orders.py` | `evidence/workflow.png` |
+| 2FA broken logic (Lab 3.1) | After your own password, change who is being verified (`verify=carlos`) and brute force the code | User being verified kept in an editable cookie, unlimited code guesses | Pending user kept in the server-signed session; 5 wrong codes lock the account (counter in the DB); a code works only once | `auth.py` `login()`, `two_factor()` | `evidence/2fa-tamper.png`, `evidence/2fa-bruteforce.png` |
+| 2FA: skip the second step (Lab 3) | Type the password, then browse straight to `/account/` | Logged in as soon as the password is right | `user_id` is only set after the code is right | `auth.py` `two_factor()` | `evidence/2fa-skip.png` |
+| TOTP (Lab 5) | Reuse a code you saw, or guess one | Static or reusable codes | RFC 6238 TOTP, 30 s window ±1, `totp_last_step` stops reuse, compare in constant time | `mfa.py` `verify()` | `evidence/totp-replay.png` |
+| Anomaly detection (Lab 4) | Stolen password used at an unusual hour | Password is the only check | z-score of the login hour vs the user's last 50 logins (> 3 = anomaly) → needs 2FA, else blocked; all events in the security log | `mfa.py` `login_risk()`, `admin/security-log` | `evidence/anomaly-blocked.png` |
+| Location / time policy (Lab 5) | Log in from a new place or at 03:00 | No context checks | Login hours 08 to 22 and new IP → step-up 2FA or block | `mfa.py` `login_risk()` | `evidence/new-ip-blocked.png` |
+| Authorization: RBAC (Lab 7) | Staff user opens `/admin/users`, customer opens `/admin/products` | Admin link hidden, role not checked per action | Roles customer/staff/admin → permission map, `@permission_required` on every admin route, default deny | `security.py`, `admin.py` | `evidence/rbac-staff-403.png` |
+| Authorization: ABAC (Lab 7) | Disabled user keeps using an old session; admin without 2FA | Only checked at login | `is_active` checked on every request; admin work needs `totp_enabled` | `security.py` `load_user()`, `permission_required()` | `evidence/abac-disabled.png` |
+| Privilege escalation via role form (Lab 7) | Send `role=superadmin`, or change your own role | Form value trusted | Allow-list of roles, cannot change your own role, SAML users stay customers | `admin.py` `set_role()` | `evidence/role-allowlist.png` |
+| SAML: forged / tampered response (Lab 8) | Edit the email in the SAMLResponse, or sign it with your own key | Signature not checked, or unsigned parts read | XML signature checked with the IdP certificate; only the signed assertion is read | `saml.py` `validate()` | `evidence/saml-tampered.png` |
+| SAML: replay / unsolicited (Lab 8) | Send the same SAMLResponse again, or one we never asked for | No InResponseTo check | InResponseTo must be a request id in `saml_requests`, < 5 min old, used once | `saml.py` `validate()` | `evidence/saml-replay.png` |
+| SAML: audience / expiry (Lab 8) | Response meant for another site, or an old one | Conditions ignored | Issuer, Audience, NotBefore, NotOnOrAfter, Recipient checked | `saml.py` `validate()` | `evidence/saml-audience.png` |
+| SAML: account takeover by email (Lab 8) | Log in at mocksaml.com as `admin@secureshop.local` with role `admin` | Accounts linked by email, IdP role trusted | SAML never logs into a password account; IdP roles ignored, SAML users are customers | `saml.py` `acs()` | `evidence/saml-takeover.png` |
+| SAST (Lab 9) | Bandit + Semgrep on the code | SQL built from strings, secrets in code, debug on | No findings in `secureshop/`; the only findings are in `naive/` on purpose | `security-scans/` | `security-scans/bandit-report.txt`, `semgrep-report.txt` |
+| DAST: security headers (Lab 9) | ZAP baseline scan of the running site | Missing CSP, framing allowed, caching of private pages | CSP (no inline script/style), X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy, Cache-Control no-store, SRI on Bootstrap | `__init__.py` `security_headers()`, `base.html` | `security-scans/zap-report.html` |
+| Secrets and debug (Lab 9) | Read the source for keys, trigger the debugger | Secret key in the file, `debug=True` | SECRET_KEY from the environment (random if missing), `debug=False` | `__init__.py`, `run.py` | `security-scans/bandit-report.txt` |

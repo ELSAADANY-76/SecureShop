@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Edit product - SecureShop{% endblock %}
+{% block content %}
+<h1>Admin</h1>
+{% include "admin/_nav.html" %}
+<h2 class="h4">Edit product #{{ product['id'] }}</h2>
+<form method="post" class="col-md-6">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label class="form-label" for="name">Name</label>
+  <input class="form-control mb-2" id="name" name="name" value="{{ product['name'] }}" maxlength="100" required>
+  <label class="form-label" for="description">Description</label>
+  <textarea class="form-control mb-2" id="description" name="description" maxlength="1000" required>{{ product['description'] }}</textarea>
+  <label class="form-label" for="category">Category</label>
+  <input class="form-control mb-2" id="category" name="category" value="{{ product['category'] }}" maxlength="50" required>
+  <label class="form-label" for="price">Price (piasters, 4500 = 45.00 EGP)</label>
+  <input class="form-control mb-2" id="price" name="price" type="number" min="1" value="{{ product['price'] }}" required>
+  <label class="form-label" for="stock">Stock</label>
+  <input class="form-control mb-3" id="stock" name="stock" type="number" min="0" value="{{ product['stock'] }}" required>
+  <button class="btn btn-primary">Save</button>
+  <a class="btn btn-link" href="{{ url_for('admin.products') }}">Cancel</a>
+</form>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Two-factor authentication - SecureShop{% endblock %}
+{% block content %}
+<h1>Two-factor authentication</h1>
+{% if user['totp_enabled'] %}
+  <p class="text-success">2FA is <strong>on</strong> for {{ user['email'] }}.</p>
+  <p>To turn it off, type a current code from your app.</p>
+  <form method="post" class="col-md-4">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="action" value="disable">
+    <input class="form-control mb-2" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="123456" required>
+    <button class="btn btn-outline-danger">Turn off 2FA</button>
+  </form>
+{% else %}
+  <ol>
+    <li>Install Google Authenticator or Microsoft Authenticator on your phone.</li>
+    <li>Scan this QR code, or add the key by hand.</li>
+    <li>Type the 6-digit code the app shows.</li>
+  </ol>
+  {% if qr %}<img src="{{ qr }}" alt="QR code for your authenticator app" class="qr mb-3">{% endif %}
+  <p>Key: <code class="totp-key">{{ secret }}</code></p>
+  <form method="post" class="col-md-4">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="action" value="enable">
+    <input class="form-control mb-2" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="123456" required>
+    <button class="btn btn-primary">Turn on 2FA</button>
+  </form>
+{% endif %}
+{% endblock %}

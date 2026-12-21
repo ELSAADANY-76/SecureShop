@@ -1,2 +1,8 @@
 Flask==3.0.3
 Flask-WTF==1.2.1
+# 2FA QR code (pure Python, SVG output)
+qrcode==7.4.2
+# SAML login (Lab 8)
+requests==2.32.3
+lxml==5.3.0
+signxml==4.5.1
