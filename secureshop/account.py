@@ -1,8 +1,4 @@
-<<<<<<< Updated upstream
 """OWNER: Patrick. View/update profile, view OWN orders only.
-=======
-""" View/update profile, view OWN orders only.
->>>>>>> Stashed changes
 
 Every query uses g.user["id"] from the session, never an id from the URL or form (stops IDOR).
 """

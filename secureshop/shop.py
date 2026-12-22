@@ -1,8 +1,4 @@
-<<<<<<< Updated upstream
 """OWNER: Danial. Catalogue, search/filter, product page, cart, newsletter coupon.
-=======
-"""Catalogue, search/filter, product page, cart, newsletter coupon.
->>>>>>> Stashed changes
 
 Defenses: every query uses ? placeholders (SQL injection), all output goes through
 Jinja autoescape and never |safe (XSS), cart quantity must be a whole number from 1

@@ -2,6 +2,8 @@
 
 Owner: Menna · Phase 2 · Every attack taught in the course, tried against SecureShop, with proof that it fails.
 
+**✅** = screenshot in `docs/evidence/`. **✅ test** = proven by the automated check named in the row (screenshot can be added). **☐** = screenshot still to take.
+
 **How to read this.** Each section is one row of the Security Coverage Matrix. *Naive* is where the attack
 works (the `naive/` app, the PortSwigger lab, or the lab script from class). *SecureShop* is the same attack
 on our site. Screenshots are in `docs/evidence/`. Take each one in Burp (Proxy > HTTP history, or Repeater)
@@ -9,7 +11,7 @@ so the request and the response are both visible.
 
 Setup for every test: `flask --app run init-db`, `python run.py`, Burp proxy on, browse http://localhost:5000.
 
-| # | Attack | Naive evidence | SecureShop result | Screenshot | Done |
+| # | Attack | Naive evidence | SecureShop result | Evidence | Done |
 |---|---|---|---|---|---|
 | 1 | SQL injection in search | `sqli-naive.png` | "No products found" | `sqli-real.png` | ✅ |
 | 2 | Reflected XSS in search | Lab / naive | script shown as text | `xss-search.png` | ✅ |
@@ -26,25 +28,30 @@ Setup for every test: `flask --app run init-db`, `python run.py`, Burp proxy on,
 | 13 | Spend more than credit | | "not enough store credit" | `no-credit.png` | ✅ |
 | 14 | Newsletter farming | | "already subscribed" | `newsletter-once.png` | ✅ |
 | 15 | Coupon stacking (Lab 2.1) | PortSwigger Lab 2.1 | one coupon per order | `coupon-stacking.png` | ☐ |
-| 16 | Long email truncation (Lab 2.2) | PortSwigger Lab 2.2 | rejected, "max 254" | `long-email.png` | ☐ |
+| 16 | Long email truncation (Lab 2.2) | PortSwigger Lab 2.2 | rejected, "max 254" | `long-email.png` · automated: `check_app.py` "long email rejected" | ✅ test |
 | 17 | Skip workflow step (Lab 2.3) | PortSwigger Lab 2.3 | 404 / redirect | `workflow.png` | ☐ |
 | 18 | 2FA user swap (Lab 3.1) | PortSwigger Lab 3.1 | session cookie edit → refused | `2fa-tamper.png` | ☐ |
-| 19 | 2FA code brute force (Lab 3.1) | PortSwigger Lab 3.1 | locked after 5 codes | `2fa-bruteforce.png` | ☐ |
-| 20 | Skip 2FA step | | `/account/` → login | `2fa-skip.png` | ☐ |
-| 21 | TOTP replay (Lab 5) | | "Wrong code" | `totp-replay.png` | ☐ |
-| 22 | Unusual-hour login (Lab 4) | Lab 4 script | blocked / 2FA | `anomaly-blocked.png` | ☐ |
-| 23 | New IP / outside hours (Lab 5) | Lab 5 script | blocked / 2FA | `new-ip-blocked.png` | ☐ |
-| 24 | Staff → user management (Lab 7) | Lab 7 script | 403 | `rbac-staff-403.png` | ☐ |
-| 25 | Disabled user keeps session (Lab 7) | | logged out | `abac-disabled.png` | ☐ |
-| 26 | `role=superadmin` / own role (Lab 7) | | "Unknown role" / refused | `role-allowlist.png` | ☐ |
-| 27 | Tampered SAMLResponse (Lab 8) | Lab 8 without signature check | rejected | `saml-tampered.png` | ☐ |
-| 28 | Replayed SAMLResponse (Lab 8) | | rejected | `saml-replay.png` | ☐ |
-| 29 | SAML login as admin email (Lab 8) | | "belongs to a password account" | `saml-takeover.png` | ☐ |
-| 30 | Bandit + Semgrep (Lab 9) | findings in `naive/` | none in `secureshop/` | `security-scans/*.txt` | ✅ |
-| 31 | ZAP baseline (Lab 9) | ShopLite v1 | headers present | `security-scans/zap-report.html` | ☐ |
+| 19 | 2FA code brute force (Lab 3.1) | PortSwigger Lab 3.1 | "Wrong code. Tries left", then locked after 5 codes | `2fa-wrong-code.png`, `2fa-lockout.png` | ✅ |
+| 20 | Skip 2FA step | | `/account/` → login | `2fa-skip.png` | ✅ |
+| 21 | TOTP replay (Lab 5) | | "Wrong code" | `totp-replay.png` · automated: `check_app.py` "replayed code rejected" | ✅ test |
+| 22 | Unusual-hour login (Lab 4) | Lab 4 script | blocked / 2FA | `anomaly-blocked.png` | ✅ |
+| 23 | New IP / outside hours (Lab 5) | Lab 5 script | blocked / 2FA | `anomaly-blocked.png` (hours) · automated: `check_app.py` "new IP without 2fa blocked" | ✅ test |
+| 24 | Staff → user management (Lab 7) | Lab 7 script | 403 | `rbac-staff-403.png`, `rbac-admin-403.png` | ✅ |
+| 25 | Disabled user keeps session (Lab 7) | | logged out | `abac-disabled.png` · automated: `check_app.py` "disabled account logged out" | ✅ test |
+| 26 | `role=superadmin` / own role (Lab 7) | | "Unknown role" / refused | `role-allowlist.png` · automated: `check_app.py` "role allow-list", "cannot change own role" | ✅ test |
+| 27 | Tampered SAMLResponse (Lab 8) | Lab 8 without signature check | rejected | `tests-saml.png` ("tampered email rejected", "attacker-signed response rejected") | ✅ test |
+| 28 | Replayed SAMLResponse (Lab 8) | | 302 to `/auth/login`, rejected | `saml-replay.png` | ✅ |
+| 29 | SAML login as an existing password account (`victim@example.com`) (Lab 8) | | "This email belongs to a password account" | `saml-takeover.png` | ✅ |
+| 30 | Bandit + Semgrep (Lab 9) | findings in `naive/` | none in `secureshop/` | `bandit.png`, `semgrep.png`, `security-scans/*.txt` | ✅ |
+| 31 | ZAP baseline (Lab 9) | ShopLite v1 | High 0, Medium 0, Low 4, Info 4 | `zap-summary.png`, `security-headers.png`, `security-scans/zap-report.html` | ✅ |
+
+Extra screenshots for working features: `2fa-setup.png` (QR setup), `saml-login.png` (SAML login works),
+`admin-credit.png` (admin adds store credit).
 
 The automated checks in `tests/check_app.py` and `tests/check_saml.py` run most of these attacks
-in code. Run them and screenshot the PASS lines as extra evidence (`tests-pass.png`).
+in code. `tests-saml.png` shows the 8 SAML checks passing. Run `check_app.py` between 08:00 and 22:00,
+or set `LOGIN_HOUR_START=0` and `LOGIN_HOUR_END=24` first, because outside those hours the site
+(correctly) blocks logins without 2FA.
 
 ## How to reproduce the new attacks (Phase 2)
 
@@ -97,12 +104,24 @@ in code. Run them and screenshot the PASS lines as extra evidence (`tests-pass.p
 1. Click *Log in with SAML*, log in at mocksaml.com. Catch the `POST /saml/acs` in Burp.
 2. Tampered: Base64-decode `SAMLResponse`, change the email, encode it again, forward. **Result:** "Single sign-on login was rejected" (the terminal shows "Digest mismatch").
 3. Replay: send the original, valid request again from Repeater. **Result:** rejected ("already used InResponseTo").
-4. Takeover: at mocksaml.com use the email `admin@secureshop.local`. **Result:** "This email belongs to a password account".
+4. Takeover: register a normal password account `victim@example.com` and confirm it. Then click *Log in with SAML*
+   and at mocksaml.com log in as `victim@example.com` (mocksaml only accepts its own domains such as `example.com`,
+   so `admin@secureshop.local` cannot be typed there; the defense is the same). **Result:** "This email belongs to a
+   password account. Log in with your password." No session is created.
 
 ### 31. ZAP baseline (Lab 9)
 Run the Docker command from the README with the site running. Save `zap-report.html` in `security-scans/`
 and screenshot the summary. Any remaining warning goes in the table below with the reason.
 
-| ZAP alert | Risk | Fixed / accepted | Why |
+Result: **High 0, Medium 0, Low 4, Informational 4** (`zap-summary.png`).
+
+| ZAP alert (plugin id) | Risk | Fixed / accepted | Why |
 |---|---|---|---|
-| | | | |
+| Server leaks version via `Server` header (10036) | Low | Accepted | The header (`Werkzeug/x Python/x`) is added by Flask's development server after our code runs, so the app cannot remove it. In production a WSGI server (Waitress/Gunicorn) behind a proxy would hide it. Knowing the version gives no exploit on its own. |
+| Cross-Origin-Embedder-Policy missing (90004) | Low | Accepted | COEP only matters for pages that need cross-origin isolation (SharedArrayBuffer). SecureShop loads no cross-origin scripts and already sends CSP, X-Frame-Options and COOP. Can be added as `require-corp` because the Bootstrap link already has `crossorigin`. |
+| Cross-Origin-Resource-Policy missing (90004) | Low | Accepted | Stops other sites embedding our files. Our pages are HTML and `no-store`; nothing secret is loaded as an image or script. Can be added as `same-origin` later. |
+| Big redirect on `/saml/login` (10044) | Low | Accepted, false positive | The redirect body only repeats the `Location` URL, which holds the SAMLRequest (our own AuthnRequest: an id, time and our URLs). It carries no user data or secrets; the browser sees the same URL anyway. |
+| User-controllable HTML attribute (10031) | Info | Not a vulnerability | `q` and `category` are put back in the search box `value=` and the `<option>`; ZAP flags this only as a place to test. Jinja autoescape encodes `"` and `<`, and `xss-search.png` shows the payload printed as text. The CSP blocks inline scripts as a second layer. |
+| Authentication request identified (10111) | Info | Not a vulnerability | ZAP found the login form. Informational only. |
+| Session management response identified (10112) | Info | Not a vulnerability | ZAP found our session cookie. It is HttpOnly and SameSite=Lax (`cookie-flags.png`). |
+| Non-storable content (10049) | Info | Intended | We send `Cache-Control: no-store` on purpose so pages with credit, orders and the 2FA key are never cached. |
